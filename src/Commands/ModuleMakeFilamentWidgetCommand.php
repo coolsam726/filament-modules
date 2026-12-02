@@ -8,6 +8,7 @@ use Filament\Panel;
 use Filament\Support\Facades\FilamentCli;
 use Filament\Widgets\Commands\MakeWidgetCommand;
 use Filament\Widgets\Widget;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
@@ -29,17 +30,35 @@ class ModuleMakeFilamentWidgetCommand extends MakeWidgetCommand
         'module:filament:make-widget',
     ];
 
-    public function handle(): int
+    /**
+     * Filament 5.11 added a `Filesystem` argument to `MakeWidgetCommand::handle()`. Taking it as optional keeps this
+     * signature compatible with that version and with the earlier ones, whose `handle()` takes none; the container
+     * injects it either way, and an earlier parent ignores the extra argument.
+     */
+    public function handle(?Filesystem $filesystem = null): int
     {
         $this->ensureModule();
         $this->ensurePanel();
 
-        return parent::handle();
+        return parent::handle($filesystem ?? app(Filesystem::class));
     }
 
     protected function getRelativeNamespace(): string
     {
         return 'Filament\\Widgets';
+    }
+
+    /**
+     * The JavaScript renderer stubs ship with filament/widgets, next to the command this one extends. Resolved from that
+     * class, so the path holds wherever the vendor directory is.
+     */
+    protected function getDefaultStubPath(): string
+    {
+        $reflection = new \ReflectionClass(MakeWidgetCommand::class);
+
+        return (string) str($reflection->getFileName())
+            ->beforeLast('Commands')
+            ->append('../stubs');
     }
 
     public function ensureModule()
@@ -161,6 +180,14 @@ class ModuleMakeFilamentWidgetCommand extends MakeWidgetCommand
     protected function configureLocation(): void
     {
         $this->fqn = $this->widgetsNamespace . '\\' . $this->fqnEnd;
+
+        // Filament 5.11 widgets rendered in JavaScript (--js, --react, --vue, --svelte) have no Blade view. Only 5.11 and
+        // later set a framework, so the renderer location is called only where the parent has it.
+        if (filled($this->framework ?? null)) {
+            $this->configureRendererLocation();
+
+            return;
+        }
 
         if ($this->type === Widget::class) {
             $componentLocations = FilamentCli::getLivewireComponentLocations();

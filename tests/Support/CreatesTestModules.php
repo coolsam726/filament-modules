@@ -192,10 +192,21 @@ PHP);
     {
         $reflection = new \ReflectionClass(FileRepository::class);
 
-        if ($reflection->hasProperty('modules')) {
-            $property = $reflection->getProperty('modules');
-            $property->setAccessible(true);
+        if (! $reflection->hasProperty('modules')) {
+            return;
+        }
+
+        $property = $reflection->getProperty('modules');
+
+        if ($property->isStatic()) {
             $property->setValue(null, []);
+
+            return;
+        }
+
+        // nwidart/laravel-modules 13.6 keeps the scan on the repository instance and resets it itself.
+        if (app()->bound('modules') && method_exists(app('modules'), 'resetModules')) {
+            app('modules')->resetModules();
         }
     }
 }
