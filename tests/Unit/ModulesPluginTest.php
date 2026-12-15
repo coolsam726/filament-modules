@@ -1,6 +1,7 @@
 <?php
 
 use Coolsam\Modules\ModulesPlugin;
+use Coolsam\PanelLauncher\PanelLauncherPlugin;
 use Filament\Panel;
 
 test('modules plugin discovers module filament plugins when auto registration is enabled', function () {
@@ -43,6 +44,29 @@ test('modules plugin discovers module panels registered in filament', function (
     $panels = $method->invoke($plugin);
 
     expect(collect($panels)->map->getId()->all())->toContain('blog-admin');
+});
+
+test('modules plugin boot skips panel navigation when launcher package is present', function () {
+    if (! class_exists(PanelLauncherPlugin::class)) {
+        eval('namespace Coolsam\PanelLauncher; class PanelLauncherPlugin {}');
+    }
+
+    config()->set('filament-modules.mode', 'panels');
+    config()->set('filament-modules.panels.launcher', true);
+
+    $this->createModulePanelProvider('Blog', 'AdminPanelProvider');
+
+    $this->registerTestPanel(
+        Panel::make()->id('blog-admin')->path('blog/admin')->brandName('Blog Admin'),
+    );
+
+    $adminPanel = $this->registerTestPanel(
+        Panel::make()->id('admin')->path('admin'),
+    );
+
+    (new ModulesPlugin)->boot($adminPanel);
+
+    expect($adminPanel->getNavigationItems())->toBeEmpty();
 });
 
 test('modules plugin boot adds navigation for module panels', function () {
