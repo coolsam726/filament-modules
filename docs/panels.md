@@ -84,13 +84,7 @@ Without `->login()` (or another configured auth entry URL), unauthenticated visi
 
 ## Panel launcher (default UX)
 
-`filament-modules.panels.launcher` defaults to **`true`**. Install the companion package and the waffle owns switching:
-
-```bash
-composer require coolsam/filament-panel-launcher
-```
-
-When that package is present, `ModulesPlugin` **skips** the classic Panels navigation group.
+`coolsam/modules` requires [`coolsam/filament-panel-launcher`](https://github.com/coolsam726/filament-panel-launcher). With `filament-modules.panels.launcher` defaulting to **`true`**, the waffle owns panel switching and `ModulesPlugin` **skips** the classic Panels navigation group.
 
 ![Waffle launcher with module panels](images/launcher-open.png)
 
@@ -110,7 +104,7 @@ use Filament\Support\Icons\Heroicon;
 
 ### Escape hatch / fallback
 
-Deferral needs **both** `panels.launcher = true` and the launcher package installed. Until the package is installed, Filament Modules falls back to the host **Panels** nav group and scaffolds **Back Home** on new module panels. Set `panels.launcher` to `false` only if you must keep that classic nav even with the launcher package present.
+Set `panels.launcher` to `false` only if you must keep the classic host **Panels** nav group and **Back Home** chrome instead of the waffle.
 
 ## Multi-panel modules
 

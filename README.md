@@ -48,15 +48,9 @@ use Coolsam\Modules\ModulesPlugin;
 ->plugin(ModulesPlugin::make())
 ```
 
-4. Install the panel switcher (default UX for multi-panel apps):
+`coolsam/modules` already pulls [`coolsam/filament-panel-launcher`](https://github.com/coolsam726/filament-panel-launcher). With `panels.launcher` defaulting to `true`, the waffle owns panel switching out of the box.
 
-```bash
-composer require coolsam/filament-panel-launcher
-```
-
-`filament-modules.panels.launcher` defaults to `true`, so once the launcher package is present the waffle owns panel switching.
-
-5. Scaffold a module with a default panel:
+4. Scaffold a module with a default panel:
 
 ```bash
 php artisan module:make Crm
