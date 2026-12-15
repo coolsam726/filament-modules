@@ -1,11 +1,19 @@
 {
   "name": "coolsam/modules",
-  "description": "Organize your Filament Code into modules using nwidart/laravel-modules",
+  "description": "Modular Filament admin for Laravel with nwidart/laravel-modules — panels, resources, pages, and plugins per module, plus a built-in apps launcher",
   "keywords": [
-    "coolsam",
+    "filament",
+    "filamentphp",
     "laravel",
-    "FilamentModules",
-    "filament"
+    "laravel-modules",
+    "nwidart",
+    "modules",
+    "modular",
+    "multi-panel",
+    "admin-panel",
+    "panel-launcher",
+    "filament-plugin",
+    "coolsam"
   ],
   "homepage": "https://github.com/coolsam726/filament-modules",
   "support": {
@@ -22,13 +30,11 @@
   ],
   "require": {
     "php": "^8.3",
+    "coolsam/filament-panel-launcher": "^1.0",
     "filament/filament": "^4.0|^5.0",
     "illuminate/contracts": "^11.28|^12.0|^13.0",
     "nwidart/laravel-modules": "^11.0|^12.0|^13.0",
     "spatie/laravel-package-tools": "^1.15.0"
-  },
-  "suggest": {
-    "coolsam/filament-panel-launcher": "Odoo-style full-screen waffle to switch module panels instead of a navigation group"
   },
   "require-dev": {
     "barryvdh/laravel-ide-helper": "^3.5",

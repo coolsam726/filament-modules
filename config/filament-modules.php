@@ -20,8 +20,8 @@ return [
         'open-in-new-tab' => false, // whether to open the panels in a new tab
         /*
          | Default for v5.4+: prefer the waffle panel launcher.
-         | When true and coolsam/filament-panel-launcher is installed,
-         | ModulesPlugin skips the classic Panels navigation group.
+         | coolsam/modules requires coolsam/filament-panel-launcher;
+         | when true, ModulesPlugin skips the classic Panels navigation group.
          | Set false only if you need the legacy host Panels nav links.
          */
         'launcher' => true,

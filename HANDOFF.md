@@ -54,15 +54,14 @@ Superseded closed: #191, #193.
 
 Config: `filament-modules.panels.launcher` defaults to **`true`** (v5.4 default path).
 
-When true **and** `class_exists(\Coolsam\PanelLauncher\PanelLauncherPlugin::class)`, `ModulesPlugin::boot()` skips the Modules/Panels navigation group. Classic nav / Back Home remain fallback until the package is installed, or escape hatch if config is set `false`.
+When true **and** `class_exists(\Coolsam\PanelLauncher\PanelLauncherPlugin::class)`, `ModulesPlugin::boot()` skips the Modules/Panels navigation group. Classic nav / Back Home remain an escape hatch if config is set `false`.
 
-Composer `suggest`: `coolsam/filament-panel-launcher` (recommended in quick start; still not a hard require).
+Composer **require**: `coolsam/filament-panel-launcher` `^1.0` (pulled automatically with `coolsam/modules`).
 
 Optional follow-ups (not blocking):
 
 1. Emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator` when documenting multi-panel UX.
 2. Generator: ensure non-default module panels include `->login()` (or document auth clearly — already in `docs/panels.md`).
-3. Tag a panel-launcher patch release if hosts need commits after Packagist `v1.0.0`.
 
 ---
 
@@ -94,8 +93,7 @@ CI workflows set `audit.block-insecure false` so Laravel matrix installs are not
 
 ## How to continue
 
-1. Review docs + screenshots; open PR from `docs/v5.4-panels-first` when ready (do not commit unless asked).
-2. Optionally emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator`.
-3. Init/push `filament-modules-demo` as its own repo if you want it shared.
-4. `gh pr view <n> --json state` before pushing to an existing PR branch.
-5. Do not reintroduce a hard require on `coolsam/filament-panel-launcher`.
+1. Optionally emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator`.
+2. Init/push `filament-modules-demo` as its own repo if you want it shared.
+3. `gh pr view <n> --json state` before pushing to an existing PR branch.
+4. Keep `coolsam/filament-panel-launcher` as a hard require unless the maintainer reverses that decision.

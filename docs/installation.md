@@ -66,11 +66,7 @@ With the default mode (`both`), this:
 
 - Auto-registers module Filament plugins into the host panel (when `auto-register-plugins` is true)
 - Discovers module `PanelProvider`s (always, via the service provider)
-- With `panels.launcher` defaulting to `true`, installs [`coolsam/filament-panel-launcher`](https://github.com/coolsam726/filament-panel-launcher) so the waffle owns panel switching (classic Panels nav group is skipped)
-
-```bash
-composer require coolsam/filament-panel-launcher
-```
+- Uses [`coolsam/filament-panel-launcher`](https://github.com/coolsam726/filament-panel-launcher) (required by `coolsam/modules`) so the waffle owns panel switching when `panels.launcher` is `true` (classic Panels nav group is skipped)
 
 ## 5. Add Filament to a module (panels-first)
 
