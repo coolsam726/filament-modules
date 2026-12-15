@@ -1,11 +1,19 @@
 {
   "name": "coolsam/modules",
-  "description": "Organize your Filament Code into modules using nwidart/laravel-modules",
+  "description": "Modular Filament admin for Laravel with nwidart/laravel-modules — panels, resources, pages, and plugins per module, plus a built-in apps launcher",
   "keywords": [
-    "coolsam",
+    "filament",
+    "filamentphp",
     "laravel",
-    "FilamentModules",
-    "filament"
+    "laravel-modules",
+    "nwidart",
+    "modules",
+    "modular",
+    "multi-panel",
+    "admin-panel",
+    "panel-launcher",
+    "filament-plugin",
+    "coolsam"
   ],
   "homepage": "https://github.com/coolsam726/filament-modules",
   "support": {
