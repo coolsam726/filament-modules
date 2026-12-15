@@ -30,6 +30,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      - name: Allow Composer to resolve packages with advisories
+        run: |
+          # Composer 2.9+ blocks packages with known advisories during resolve.
+          # CI pins framework majors; allow resolve while Packagist advisory metadata catches up.
+          composer config audit.block-insecure false
+
       - name: Install dependencies
         uses: ramsey/composer-install@v3
         with:

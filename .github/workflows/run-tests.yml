@@ -80,6 +80,11 @@ jobs:
         env:
           COMPOSER_PROCESS_TIMEOUT: 0
         run: |
+          # Composer 2.9+ blocks packages with known advisories during resolve.
+          # CI matrix pins Laravel majors; allow resolve so Pest can still run while
+          # frameworks catch up to advisory metadata on Packagist.
+          composer config audit.block-insecure false
+
           PACKAGES=(
             "laravel/framework:${{ matrix.laravel }}"
             "orchestra/testbench:${{ matrix.testbench }}"
