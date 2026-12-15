@@ -124,15 +124,34 @@ PHP);
             mkdir($pluginDir, 0755, true);
         }
 
-        file_put_contents($pluginDir . DIRECTORY_SEPARATOR . $pluginName, <<<'PHP'
+        $pluginPath = $pluginDir . DIRECTORY_SEPARATOR . $pluginName;
+
+        file_put_contents($pluginPath, <<<'PHP'
 <?php
 
 namespace Modules\Blog\Filament;
 
-class BlogAccessPlugin
+use Filament\Contracts\Plugin;
+use Filament\Panel;
+
+class BlogAccessPlugin implements Plugin
 {
+    public function getId(): string
+    {
+        return 'blog-access';
+    }
+
+    public function register(Panel $panel): void
+    {
+    }
+
+    public function boot(Panel $panel): void
+    {
+    }
 }
 PHP);
+
+        require_once $pluginPath;
 
         return $module;
     }

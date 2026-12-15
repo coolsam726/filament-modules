@@ -1,6 +1,5 @@
 <?php
 
-
 namespace Coolsam\Modules;
 
 use Coolsam\Modules\Enums\ConfigMode;

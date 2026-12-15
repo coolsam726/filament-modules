@@ -1,19 +1,4 @@
 <?php
-/*
- *          M""""""""`M            dP
- *          Mmmmmm   .M            88
- *          MMMMP  .MMM  dP    dP  88  .dP   .d8888b.
- *          MMP  .MMMMM  88    88  88888"    88'  `88
- *          M' .MMMMMMM  88.  .88  88  `8b.  88.  .88
- *          M         M  `88888P'  dP   `YP  `88888P'
- *          MMMMMMMMMMM    -*-  Created by Zuko  -*-
- *
- *          * * * * * * * * * * * * * * * * * * * * *
- *          * -    - -   F.R.E.E.M.I.N.D   - -    - *
- *          * -  Copyright © 2026 (Z) Programing  - *
- *          *    -  -  All Rights Reserved  -  -    *
- *          * * * * * * * * * * * * * * * * * * * * *
- */
 
 namespace Coolsam\Modules\Support;
 
@@ -77,7 +62,9 @@ class NamespaceResolver
 
         $relativeNamespace = trim(str_replace('/', '\\', $relativeNamespace), '\\');
 
-        return $relativeNamespace === '' ? $base : $base . '\\' . $relativeNamespace;
+        // Preserve the historical trailing separator when no relative namespace is given
+        // (`Modules\Blog\`), which Filament discovery / generators still rely on.
+        return $base . '\\' . $relativeNamespace;
     }
 
     /**
@@ -164,13 +151,13 @@ class NamespaceResolver
             }
         }
 
-        if ($namespace === null && $name === null) {
+        // A type with no namespace is not a usable FQCN for module discovery —
+        // callers fall through to PSR-4 / config-based resolution instead.
+        if ($namespace === null || $namespace === '' || $name === null) {
             return null;
         }
 
-        $name ??= basename($path, '.php');
-
-        return $namespace === null || $namespace === '' ? $name : $namespace . '\\' . $name;
+        return $namespace . '\\' . $name;
     }
 
     /**
@@ -218,10 +205,17 @@ class NamespaceResolver
 
         $appFolder = trim(str_replace('\\', '/', (string) config('modules.paths.app_folder', 'app')), '/');
 
-        // Drop the app folder segment: `<module>/app/Filament/X` -> `<module>/Filament/X`.
-        if ($appFolder !== '' && isset($segments[1]) && strcasecmp($segments[1], $appFolder) === 0) {
+        // Drop the app folder segment. Legacy convertPathToNamespace also treated a
+        // leading app-folder segment (no module directory) the same way.
+        if ($appFolder !== '' && isset($segments[0]) && strcasecmp($segments[0], $appFolder) === 0) {
+            array_shift($segments);
+        } elseif ($appFolder !== '' && isset($segments[1]) && strcasecmp($segments[1], $appFolder) === 0) {
             unset($segments[1]);
             $segments = array_values($segments);
+        }
+
+        if ($segments === []) {
+            return null;
         }
 
         $last = array_key_last($segments);
@@ -440,7 +434,11 @@ class NamespaceResolver
     protected function composerPsr4Map(): array
     {
         foreach (spl_autoload_functions() ?: [] as $autoloader) {
-            $loader = is_array($autoloader) ? ($autoloader[0] ?? null) : null;
+            if (! is_array($autoloader)) {
+                continue;
+            }
+
+            $loader = $autoloader[0];
 
             if ($loader instanceof ClassLoader) {
                 return $loader->getPrefixesPsr4();
