@@ -42,6 +42,10 @@ class ModulesPlugin implements Plugin
         // Register panels
         $mode = ConfigMode::tryFrom(config('filament-modules.mode', ConfigMode::BOTH->value));
         if ($mode?->shouldRegisterPanels()) {
+            if ($this->shouldDeferPanelLinksToLauncher()) {
+                return;
+            }
+
             $group = config('filament-modules.panels.group', 'Modules');
             $groupIcon = config('filament-modules.panels.group-icon', Heroicon::OutlinedRectangleStack);
             $groupSort = config('filament-modules.panels.group-sort', 0);
@@ -71,6 +75,18 @@ class ModulesPlugin implements Plugin
             })->toArray();
             $panel->navigationItems($navItems);
         }
+    }
+
+    /**
+     * Prefer the Odoo-style waffle launcher when it is installed and enabled.
+     */
+    protected function shouldDeferPanelLinksToLauncher(): bool
+    {
+        if (! config('filament-modules.panels.launcher', true)) {
+            return false;
+        }
+
+        return class_exists(\Coolsam\PanelLauncher\PanelLauncherPlugin::class);
     }
 
     public static function make(): static

@@ -16,5 +16,11 @@ return [
         'group-icon' => Heroicon::OutlinedRectangleStack,
         'group-sort' => 0, // the sort order of the panels group in the navigation
         'open-in-new-tab' => false, // whether to open the panels in a new tab
+        /*
+         | When true and coolsam/filament-panel-launcher is installed, skip the
+         | Modules/Panels navigation group — the waffle launcher replaces it.
+         */
+        'launcher' => true,
     ],
 ];
+

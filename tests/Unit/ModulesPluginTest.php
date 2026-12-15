@@ -48,6 +48,7 @@ test('modules plugin discovers module panels registered in filament', function (
 test('modules plugin boot adds navigation for module panels', function () {
     config()->set('filament-modules.mode', 'panels');
     config()->set('filament-modules.panels.group', 'Module Panels');
+    config()->set('filament-modules.panels.launcher', false);
 
     $this->createModulePanelProvider('Blog', 'AdminPanelProvider');
 
@@ -108,6 +109,7 @@ test('modules plugin register enables top navigation when cluster config request
 
 test('modules plugin boot derives navigation labels from panel ids when brand name is missing', function () {
     config()->set('filament-modules.mode', 'panels');
+    config()->set('filament-modules.panels.launcher', false);
 
     $this->createModulePanelProvider('Blog', 'AdminPanelProvider');
 
@@ -126,6 +128,7 @@ test('modules plugin boot derives navigation labels from panel ids when brand na
 
 test('modules plugin boot skips navigation items when module cannot be resolved from panel path', function () {
     config()->set('filament-modules.mode', 'panels');
+    config()->set('filament-modules.panels.launcher', false);
 
     $this->createModulePanelProvider('Blog', 'AdminPanelProvider');
 

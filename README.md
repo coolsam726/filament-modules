@@ -118,6 +118,7 @@ The following can be adjusted in the configuration file:
 - **panels.open-in-new-tab**: If set to true, the links to the module panels will open in a new tab. This is only
   applicable if the mode is set to support panels.
 - **panels.group-sort**: The sort order applied on each navigation item in the modules panel group.
+- **panels.launcher**: When `true` (default) and [`coolsam/filament-panel-launcher`](https://github.com/coolsam726/filament-panel-launcher) is installed, the Modules/Panels navigation group is **not** registered — use the waffle launcher to switch panels instead. Set to `false` to keep the classic nav links.
 
 ## Usage
 
@@ -127,7 +128,7 @@ The package comes with a `ModulesPlugin` that you can register in your Filament 
 load all the modules in your application and register them as Filament plugins if the mode supports plugins (either
 PLUGINS or BOTH).
 If the configuration mode supports panels, the module is also responsible for automatically creating navigation links
-between the main panel and each of the module panels.
+between the main panel and each of the module panels — unless `panels.launcher` is enabled and `coolsam/filament-panel-launcher` is present, in which case those links are omitted in favor of the Odoo-style apps waffle.
 In order to achieve this, you need to register the `ModulesPlugin` in your panel of choice (e.g. Admin Panel) like so:
 
 ```php
