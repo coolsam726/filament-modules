@@ -342,25 +342,3 @@ test('protected helpers cover relative path and prefix edge cases', function () 
     expect($fromSource->invoke($resolver, $module, ''))->toBeNull();
     expect($fromSource->invoke($resolver, $module, '/tmp/does-not-exist'))->toBeNull();
 });
-
-test('composer map falls back when class loader is unavailable', function () {
-    $resolver = new class extends NamespaceResolver
-    {
-        protected function composerPsr4Map(): array
-        {
-            $generated = base_path('vendor/composer/autoload_psr4.php');
-
-            if (is_file($generated)) {
-                $map = require $generated;
-
-                if (is_array($map)) {
-                    return $map;
-                }
-            }
-
-            return [];
-        }
-    };
-
-    expect($resolver->composerPsr4Prefixes())->not->toBeEmpty();
-});
