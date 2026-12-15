@@ -14,7 +14,7 @@ return [
         'use-top-navigation' => true, // display the main cluster menu in the top navigation and the sub-navigation in the side menu, which improves the UI
     ],
     'panels' => [
-        'group' => 'Panels', // the group name for the panels in the navigation
+        'group' => 'modules::modules.panels', // translation key (or plain label) for the panels nav group
         'group-icon' => Heroicon::OutlinedRectangleStack,
         'group-sort' => 0, // the sort order of the panels group in the navigation
         'open-in-new-tab' => false, // whether to open the panels in a new tab

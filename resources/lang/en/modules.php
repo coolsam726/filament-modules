@@ -1,6 +1,8 @@
 <?php
 
-// translations for Coolsam/Modules
+declare(strict_types=1);
+
 return [
-    //
+    'panels' => 'Panels',
+    'back_home' => 'Back Home',
 ];

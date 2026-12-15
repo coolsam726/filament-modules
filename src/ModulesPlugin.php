@@ -46,7 +46,7 @@ class ModulesPlugin implements Plugin
                 return;
             }
 
-            $group = config('filament-modules.panels.group', 'Modules');
+            $group = __(config('filament-modules.panels.group', 'modules::modules.panels'));
             $groupIcon = config('filament-modules.panels.group-icon', Heroicon::OutlinedRectangleStack);
             $groupSort = config('filament-modules.panels.group-sort', 0);
             $openInNewTab = config('filament-modules.panels.open-in-new-tab', false);
