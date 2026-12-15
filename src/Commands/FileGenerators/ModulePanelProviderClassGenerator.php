@@ -12,10 +12,13 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Commands\FileGenerators\ClassGenerator;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
@@ -53,10 +56,11 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
      */
     public function getImports(): array
     {
-        return [
+        $imports = [
             Panel::class,
             $this->getExtends(),
             Color::class,
+            Width::class,
             Dashboard::class,
             AccountWidget::class,
             FilamentInfoWidget::class,
@@ -65,12 +69,20 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
             StartSession::class,
             AuthenticateSession::class,
             ShareErrorsFromSession::class,
-            VerifyCsrfToken::class,
+            $this->getCsrfMiddlewareClass(),
             SubstituteBindings::class,
             DisableBladeIconComponents::class,
             DispatchServingFilamentEvent::class,
             Authenticate::class,
         ];
+
+        // Classic nav (no active waffle launcher): include Back Home imports.
+        if ($this->shouldIncludeBackHomeNavItem()) {
+            $imports[] = NavigationItem::class;
+            $imports[] = Heroicon::class;
+        }
+
+        return $imports;
     }
 
     public function getBasename(): string
@@ -136,12 +148,12 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
                 PHP
             : '';
 
-        $loginOutput = $isDefault
-            ? <<<'PHP'
+        // Module panels are rarely the app default; still expose Filament login
+        // so unauthenticated visits do not fall back to a missing route('login').
+        $loginOutput = <<<'PHP'
 
                     ->login()
-                PHP
-            : '';
+            PHP;
 
         $id = str($this->getId())->kebab()->lower()->toString();
         $panelId = str($id)->prepend('-')->prepend($this->getModule()->getKebabName())->toString();
@@ -153,6 +165,19 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
         $rootNamespace = str($this->getModule()->namespace())->rtrim('\\')->append('\\')->toString();
         $moduleName = $this->getModule()->getName();
 
+        $backHomeOutput = $this->shouldIncludeBackHomeNavItem()
+            ? <<<PHP
+
+                    ->navigationItems([
+                        {$this->simplifyFqn(NavigationItem::class)}::make()
+                            ->label(__('Back Home'))
+                            ->sort(-1000)
+                            ->icon({$this->simplifyFqn(Heroicon::class)}::OutlinedHomeModern)
+                            ->url(fn (): string => filament()->getDefaultPanel()->getUrl()),
+                    ])
+                PHP
+            : '';
+
         return new Literal(
             <<<PHP
                 \$separator = DIRECTORY_SEPARATOR;
@@ -163,6 +188,7 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
                     ->colors([
                         'primary' => {$this->simplifyFqn(Color::class)}::Amber,
                     ])
+                    ->maxContentWidth({$this->simplifyFqn(Width::class)}::Full)
                     ->discoverResources(in: module("$moduleName", true)->appPath("Filament{\$separator}{$componentsDirectory}{\$separator}Resources"), for: module("$moduleName", true)->appNamespace('Filament\\{$componentsNamespace}Resources'))
                     ->discoverPages(in:module("$moduleName", true)->appPath("Filament{\$separator}{$componentsDirectory}{\$separator}Pages"), for: module("$moduleName", true)->appNamespace('Filament\\{$componentsNamespace}Pages'))
                     ->pages([
@@ -180,24 +206,30 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
                         {$this->simplifyFqn(StartSession::class)}::class,
                         {$this->simplifyFqn(AuthenticateSession::class)}::class,
                         {$this->simplifyFqn(ShareErrorsFromSession::class)}::class,
-                        {$this->simplifyFqn(VerifyCsrfToken::class)}::class,
+                        {$this->simplifyFqn($this->getCsrfMiddlewareClass())}::class,
                         {$this->simplifyFqn(SubstituteBindings::class)}::class,
                         {$this->simplifyFqn(DisableBladeIconComponents::class)}::class,
                         {$this->simplifyFqn(DispatchServingFilamentEvent::class)}::class,
                     ])
                     ->authMiddleware([
                         {$this->simplifyFqn(Authenticate::class)}::class,
-                    ])->navigationItems([
-                        // Add a backlink to the default panel
-                        {$this->simplifyFqn(NavigationItem::class)}::make()
-                            ->label(__('Back Home'))
-                            ->sort(-1000)
-                            ->icon(\Filament\Support\Icons\Heroicon::OutlinedHomeModern)
-                            ->url(filament()->getDefaultPanel()->getUrl()),
-                    ]);
+                    ]){$backHomeOutput};
                 PHP,
             [$panelId, $urlPath],
         );
+    }
+
+    /**
+     * Classic panel switching needs a return link on module panels.
+     * When the waffle launcher owns switching, Back Home is redundant.
+     */
+    protected function shouldIncludeBackHomeNavItem(): bool
+    {
+        if (! config('filament-modules.panels.launcher', true)) {
+            return true;
+        }
+
+        return ! class_exists(\Coolsam\PanelLauncher\PanelLauncherPlugin::class);
     }
 
     protected function configurePanelMethod(Method $method): void {}
@@ -215,5 +247,15 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
     public function isDefault(): bool
     {
         return $this->isDefault;
+    }
+
+    /**
+     * @return class-string
+     */
+    protected function getCsrfMiddlewareClass(): string
+    {
+        return class_exists(PreventRequestForgery::class)
+            ? PreventRequestForgery::class
+            : VerifyCsrfToken::class;
     }
 }
