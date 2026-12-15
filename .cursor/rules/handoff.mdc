@@ -1,0 +1,12 @@
+---
+description: Read project handoff before continuing work in this repo
+alwaysApply: true
+---
+
+# Handoff
+
+Before planning or implementing work in this repository, read [`HANDOFF.md`](../../HANDOFF.md) at the repo root.
+
+It records the current branch/PR for panel-launcher integration, what already shipped, CI blockers, and the next tasks. Prefer continuing from that document over rediscovering sibling package history.
+
+Sibling package (done): `/home/smaosa/Projects/filament-panel-launcher`.
