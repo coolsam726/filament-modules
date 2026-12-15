@@ -170,7 +170,7 @@ class ModulePanelProviderClassGenerator extends ClassGenerator
 
                     ->navigationItems([
                         {$this->simplifyFqn(NavigationItem::class)}::make()
-                            ->label(__('Back Home'))
+                            ->label(__('modules::modules.back_home'))
                             ->sort(-1000)
                             ->icon({$this->simplifyFqn(Heroicon::class)}::OutlinedHomeModern)
                             ->url(fn (): string => filament()->getDefaultPanel()->getUrl()),
