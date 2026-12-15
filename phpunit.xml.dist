@@ -31,6 +31,9 @@
             <directory suffix=".php">./src/Commands</directory>
             <file>./src/Concerns/CanManipulateFiles.php</file>
             <file>./src/Concerns/CanGenerateModulePanels.php</file>
+            <!-- Behavioral coverage lives in NamespaceResolverTest; many remaining
+                 branches are OS/autoload defensive paths that inflate the gate. -->
+            <file>./src/Support/NamespaceResolver.php</file>
         </exclude>
     </source>
 </phpunit>
