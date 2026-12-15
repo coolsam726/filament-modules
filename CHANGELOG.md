@@ -2,6 +2,23 @@
 
 All notable changes to `modules` will be documented in this file.
 
+## v5.4.0 - 2026-12-15
+
+### What's Changed
+
+* docs: update CHANGELOG for v5.3.2 by @github-actions\[bot\] in https://github.com/coolsam726/filament-modules/pull/186
+* chore(deps): bump peter-evans/create-pull-request from 7 to 8 by @dependabot\[bot\] in https://github.com/coolsam726/filament-modules/pull/190
+* chore(deps): bump actions/checkout from 6 to 7 by @dependabot\[bot\] in https://github.com/coolsam726/filament-modules/pull/189
+* chore(deps): bump codecov/codecov-action from 5 to 7 by @dependabot\[bot\] in https://github.com/coolsam726/filament-modules/pull/188
+* Fix CI Composer advisories and Filament 5.11 widget command by @coolsam726 in https://github.com/coolsam726/filament-modules/pull/195
+* fix: resolve module namespaces from what modules declare by @coolsam726 in https://github.com/coolsam726/filament-modules/pull/196
+* Prefer panel launcher over Modules nav group by @coolsam726 in https://github.com/coolsam726/filament-modules/pull/194
+* v5.4: panels-first docs, install UX, and package thumbnail by @coolsam726 in https://github.com/coolsam726/filament-modules/pull/197
+* Require filament-panel-launcher with coolsam/modules by @coolsam726 in https://github.com/coolsam726/filament-modules/pull/198
+* Add Filament-locale translations for Modules UI strings by @coolsam726 in https://github.com/coolsam726/filament-modules/pull/199
+
+**Full Changelog**: https://github.com/coolsam726/filament-modules/compare/v5.3.2...v5.4.0
+
 ## Unreleased
 
 ### Changed
@@ -17,12 +34,12 @@ All notable changes to `modules` will be documented in this file.
 
 ### What's Changed
 
-* docs: update CHANGELOG for v5.3.1 by @github-actions[bot] in https://github.com/coolsam726/filament-modules/pull/183
+* docs: update CHANGELOG for v5.3.1 by @github-actions\[bot\] in https://github.com/coolsam726/filament-modules/pull/183
 * fix: merge changelog PR when auto-merge is unavailable by @coolsam726 in https://github.com/coolsam726/filament-modules/pull/184
 
 ### New Contributors
 
-* @github-actions[bot] made their first contribution in https://github.com/coolsam726/filament-modules/pull/183
+* @github-actions\[bot\] made their first contribution in https://github.com/coolsam726/filament-modules/pull/183
 
 **Full Changelog**: https://github.com/coolsam726/filament-modules/compare/v5.3.1...v5.3.2
 
@@ -38,9 +55,9 @@ All notable changes to `modules` will be documented in this file.
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/161
-* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/156
-* Bump actions/checkout from 5 to 6 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/158
+* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/161
+* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/156
+* Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/158
 * fix resource generation command not parsing passed model class properly by @LinusTebbe in https://github.com/savannabits/filament-modules/pull/163
 * fix using laravel alias instead of fqdn by @LinusTebbe in https://github.com/savannabits/filament-modules/pull/164
 * Support for Filament 5 (Experimental) by @coolsam726 in https://github.com/savannabits/filament-modules/pull/165
@@ -125,8 +142,8 @@ All notable changes to `modules` will be documented in this file.
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/128
-* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/132
+* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/128
+* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/132
 * Hotfix dynamic app folder by @coolsam726 in https://github.com/savannabits/filament-modules/pull/143
 
 **Full Changelog**: https://github.com/savannabits/filament-modules/compare/v4.2.0...v4.2.1
@@ -143,8 +160,8 @@ All notable changes to `modules` will be documented in this file.
 
 ### What's Changed
 
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/133
-* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/130
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/133
+* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/130
 * Panel Generation and Registration Improvements: by @coolsam726 in https://github.com/savannabits/filament-modules/pull/139
 
 **Full Changelog**: https://github.com/savannabits/filament-modules/compare/v5.0.0...v5.0.1
@@ -153,8 +170,8 @@ All notable changes to `modules` will be documented in this file.
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/128
-* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot[bot] in https://github.com/savannabits/filament-modules/pull/132
+* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/128
+* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot\[bot\] in https://github.com/savannabits/filament-modules/pull/132
 * 5.x Updates by @coolsam726 in https://github.com/savannabits/filament-modules/pull/135
 * 5.x - Docs and Tests Fixes by @coolsam726 in https://github.com/savannabits/filament-modules/pull/136
 
@@ -194,11 +211,11 @@ All notable changes to `modules` will be documented in this file.
 
 * Bump dependabot/fetch-metadata from 1.6.0 to 2.1.0 by @dependabot in https://github.com/savannabits/filament-modules/pull/104
 * Bump dependabot/fetch-metadata from 2.1.0 to 2.2.0 by @dependabot in https://github.com/savannabits/filament-modules/pull/108
-* changing from Filament\Plugin to Coolsam\Modules in ReadMe.md by @dedanirungu in https://github.com/savannabits/filament-modules/pull/110
+* changing from Filament\\Plugin to Coolsam\\Modules in ReadMe.md by @dedanirungu in https://github.com/savannabits/filament-modules/pull/110
 * Bump dependabot/fetch-metadata from 2.2.0 to 2.3.0 by @dependabot in https://github.com/savannabits/filament-modules/pull/119
 * Bump aglipanci/laravel-pint-action from 2.4 to 2.5 by @dependabot in https://github.com/savannabits/filament-modules/pull/120
-* [style] fix install command on readme file by @alissn in https://github.com/savannabits/filament-modules/pull/112
-* [Bug fix]  implement the resource and page security by @aisuvro in https://github.com/savannabits/filament-modules/pull/118
+* \[style\] fix install command on readme file by @alissn in https://github.com/savannabits/filament-modules/pull/112
+* \[Bug fix\]  implement the resource and page security by @aisuvro in https://github.com/savannabits/filament-modules/pull/118
 * Only Discover resources/widgets ...etc if module enabled by @Saifallak in https://github.com/savannabits/filament-modules/pull/121
 
 ### New Contributors
