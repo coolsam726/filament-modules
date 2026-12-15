@@ -5,8 +5,10 @@ use Filament\Support\Icons\Heroicon;
 
 // config for Coolsam/Modules
 return [
-    'mode' => ConfigMode::BOTH->value, // 'plugins' or 'panels', determines how the Filament Modules are registered
-    'auto-register-plugins' => true, // whether to auto-register plugins from various modules in the Panel. Only relevant if 'mode' is set to 'plugins'.
+    // 'panels', 'plugins', or 'both' — how ModulesPlugin registers module plugins and panel nav links.
+    'mode' => ConfigMode::BOTH->value,
+    // Auto-register module *Plugin.php classes on the host panel when mode is plugins or both.
+    'auto-register-plugins' => true,
     'clusters' => [
         'enabled' => true, // whether to enable the clusters feature which allows you to group each module's filament resources and pages into a cluster
         'use-top-navigation' => true, // display the main cluster menu in the top navigation and the sub-navigation in the side menu, which improves the UI
@@ -17,10 +19,11 @@ return [
         'group-sort' => 0, // the sort order of the panels group in the navigation
         'open-in-new-tab' => false, // whether to open the panels in a new tab
         /*
-         | When true and coolsam/filament-panel-launcher is installed, skip the
-         | Modules/Panels navigation group — the waffle launcher replaces it.
+         | Default for v5.4+: prefer the waffle panel launcher.
+         | When true and coolsam/filament-panel-launcher is installed,
+         | ModulesPlugin skips the classic Panels navigation group.
+         | Set false only if you need the legacy host Panels nav links.
          */
         'launcher' => true,
     ],
 ];
-

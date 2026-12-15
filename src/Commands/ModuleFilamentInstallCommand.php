@@ -7,6 +7,7 @@ use Filament\Support\Commands\Concerns\CanManipulateFiles;
 use Illuminate\Console\Command;
 use Illuminate\Console\Concerns\PromptsForMissingInput;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use Nwidart\Modules\Facades\Module;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
@@ -44,23 +45,30 @@ class ModuleFilamentInstallCommand extends Command implements \Illuminate\Contra
     public function handle(): void
     {
         $this->moduleName = $this->argument('module');
-        $this->mode = ConfigMode::tryFrom(Config::get('filament-modules.mode', ConfigMode::BOTH->value));
+        $this->mode = ConfigMode::tryFrom(Config::get('filament-modules.mode', ConfigMode::BOTH->value))
+            ?? ConfigMode::BOTH;
 
         if (! $this->option('cluster')) {
             $this->cluster = confirm('Do you want to organize your code into filament clusters?', true);
+        } else {
+            $this->cluster = true;
         }
+
         // Ensure the Filament directories exist
         $this->ensureFilamentDirectoriesExist();
 
+        // Panels-first: scaffold a default module panel when mode supports panels.
+        if ($this->mode->shouldRegisterPanels() && confirm('Would you like to create a default Filament panel for this module?', true)) {
+            $this->createDefaultFilamentPanel();
+        }
+
         if ($this->mode->shouldRegisterPlugins()) {
-            // Create Filament Plugin
             $this->createDefaultFilamentPlugin();
         }
+
         if ($this->cluster && confirm('Would you like to create a default Cluster for the module?', true)) {
             $this->createDefaultFilamentCluster();
         }
-
-        // TODO: Support creation of panels
     }
 
     protected function getArguments(): array
@@ -146,6 +154,18 @@ class ModuleFilamentInstallCommand extends Command implements \Illuminate\Contra
         $this->call('module:filament:plugin', [
             'name' => $module->getStudlyName() . 'Plugin',
             'module' => $module->getStudlyName(),
+        ]);
+    }
+
+    protected function createDefaultFilamentPanel(): void
+    {
+        $module = $this->getModule();
+        $panelId = Str::kebab($module->getStudlyName());
+
+        $this->call('module:make:filament-panel', [
+            'id' => $panelId,
+            'module' => $module->getStudlyName(),
+            '--label' => $module->getStudlyName(),
         ]);
     }
 

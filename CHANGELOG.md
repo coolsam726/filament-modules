@@ -2,6 +2,15 @@
 
 All notable changes to `modules` will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+* Panels-first install UX: `module:filament:install` prompts to create a default module panel when mode supports panels (default mode remains `both`)
+* `panels.launcher` defaults to `true` — prefer `coolsam/filament-panel-launcher` for panel switching; classic Panels nav / Back Home only as fallback or escape hatch
+* Module panel generator always emits `->login()`, omits Back Home when the waffle launcher is active, and uses Laravel’s CSRF middleware compatible with Filament’s panel generator
+* Documentation rewritten for 5.x (README + `docs/*`), panels-first + launcher-default narrative with screenshots from `filament-modules-demo`
+
 ## v5.3.2 - 2026-06-13
 
 ### What's Changed
