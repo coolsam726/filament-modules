@@ -4,8 +4,11 @@ namespace Coolsam\Modules\Access;
 
 use Coolsam\Modules\Models\ModuleAccessGrant;
 use Filament\Facades\Filament;
+use Filament\Models\Contracts\HasTenants;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Nwidart\Modules\Facades\Module as ModuleFacade;
@@ -76,6 +79,7 @@ class ModuleAccessManager
         string $moduleName,
         ?Authenticatable $user = null,
         ?Model $team = null,
+        ?Panel $panel = null,
     ): bool {
         $normalized = $this->normalizeModuleName($moduleName);
         $module = ModuleFacade::find($normalized);
@@ -104,7 +108,56 @@ class ModuleAccessManager
             return true;
         }
 
+        // canAccessPanel often runs before Filament IdentifyTenant, so there is
+        // no current tenant yet. Fall back to any team the user belongs to that
+        // holds a grant for this module.
+        if ($team === null && $user instanceof Authenticatable && $this->hasTeamModel()) {
+            foreach ($this->teamsForUser($user, $panel) as $memberTeam) {
+                if ($this->granteeHasGrant($normalized, $memberTeam)) {
+                    return true;
+                }
+            }
+        }
+
         return false;
+    }
+
+    /**
+     * Teams / tenants the user belongs to (HasTenants or a teams() relation).
+     *
+     * @return Collection<int, Model>
+     */
+    public function teamsForUser(Authenticatable $user, ?Panel $panel = null): Collection
+    {
+        if (! $this->hasTeamModel()) {
+            return collect();
+        }
+
+        if ($user instanceof HasTenants) {
+            if (! $panel instanceof Panel) {
+                try {
+                    $panel = Filament::getCurrentPanel() ?? Filament::getDefaultPanel();
+                } catch (\Throwable) {
+                    $panel = null;
+                }
+            }
+
+            if ($panel instanceof Panel) {
+                return collect($user->getTenants($panel))
+                    ->filter(fn (mixed $tenant): bool => $tenant instanceof Model)
+                    ->values();
+            }
+        }
+
+        if ($user instanceof Model && method_exists($user, 'teams')) {
+            $relation = $user->teams();
+
+            if ($relation instanceof Relation) {
+                return $relation->get()->filter(fn (mixed $team): bool => $team instanceof Model)->values();
+            }
+        }
+
+        return collect();
     }
 
     public function userBypasses(Authenticatable $user): bool

@@ -30,6 +30,6 @@ trait ChecksModulePanelAccess
             return true;
         }
 
-        return app(ModuleAccessManager::class)->allows($moduleName, $this);
+        return app(ModuleAccessManager::class)->allows($moduleName, $this, panel: $panel);
     }
 }

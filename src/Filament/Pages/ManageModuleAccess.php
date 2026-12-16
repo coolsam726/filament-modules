@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
@@ -37,6 +38,11 @@ class ManageModuleAccess extends Page
      * @var array<string, mixed>
      */
     public ?array $data = [];
+
+    /**
+     * Active access-management tab (`by_module`, `by_user`, `by_team`, or `exceptions`).
+     */
+    public string $accessTab = 'by_module';
 
     public static function getNavigationLabel(): string
     {
@@ -85,6 +91,12 @@ class ManageModuleAccess extends Page
 
         $manager = app(ModuleAccessManager::class);
         $firstModule = $manager->globallyEnabledModules()->first();
+        $hasTeams = $manager->hasTeamModel();
+
+        $queryTab = request()->query('accessTab');
+        if (is_string($queryTab) && in_array($queryTab, $this->accessTabKeys($hasTeams), true)) {
+            $this->accessTab = $queryTab;
+        }
 
         $this->form->fill([
             'module' => $firstModule?->getName(),
@@ -109,7 +121,7 @@ class ManageModuleAccess extends Page
             ->all();
 
         $tabs = [
-            Tab::make('by_module')
+            'by_module' => Tab::make('by_module')
                 ->label($hasTeams
                     ? __('modules::modules.access_tab_by_module_teams')
                     : __('modules::modules.access_tab_by_module_users'))
@@ -118,9 +130,19 @@ class ManageModuleAccess extends Page
                         ->label(__('modules::modules.access_module'))
                         ->options($moduleOptions)
                         ->searchable()
-                        ->required()
+                        ->required(fn (): bool => $this->isAccessTab('by_module'))
+                        ->dehydrated(fn (): bool => $this->isAccessTab('by_module'))
                         ->live()
-                        ->afterStateUpdated(fn () => $this->loadGranteesForSelectedModule()),
+                        ->afterStateUpdated(function (?string $state): void {
+                            if (blank($state)) {
+                                $this->data['team_ids'] = [];
+                                $this->data['user_ids'] = [];
+
+                                return;
+                            }
+
+                            $this->loadGranteesForSelectedModule();
+                        }),
                     Section::make($hasTeams
                         ? __('modules::modules.access_teams_for_module')
                         : __('modules::modules.access_users_for_module'))
@@ -134,62 +156,111 @@ class ManageModuleAccess extends Page
                                     : $this->userOptions())
                                 ->searchable()
                                 ->bulkToggleable()
-                                ->columns(2),
+                                ->columns(2)
+                                ->disabled(fn (Get $get): bool => blank($get('module')))
+                                ->dehydrated(fn (Get $get): bool => $this->isAccessTab('by_module') && filled($get('module')))
+                                ->helperText(fn (Get $get): ?string => blank($get('module'))
+                                    ? __('modules::modules.access_select_module_first')
+                                    : null),
                         ]),
                 ]),
         ];
 
         if ($hasTeams) {
-            $tabs[] = Tab::make('by_team')
+            $tabs['by_team'] = Tab::make('by_team')
                 ->label(__('modules::modules.access_tab_by_team'))
                 ->schema([
                     Select::make('team')
                         ->label(__('modules::modules.access_team'))
                         ->options(fn (): array => $this->teamOptions())
                         ->searchable()
+                        ->required(fn (): bool => $this->isAccessTab('by_team'))
+                        ->dehydrated(fn (): bool => $this->isAccessTab('by_team'))
                         ->live()
-                        ->afterStateUpdated(fn () => $this->loadModulesForSelectedTeam()),
+                        ->afterStateUpdated(function (?string $state): void {
+                            if (blank($state)) {
+                                $this->data['team_modules'] = [];
+
+                                return;
+                            }
+
+                            $this->loadModulesForSelectedTeam();
+                        }),
                     CheckboxList::make('team_modules')
                         ->label(__('modules::modules.access_modules'))
                         ->options($moduleOptions)
                         ->searchable()
                         ->bulkToggleable()
-                        ->columns(2),
+                        ->columns(2)
+                        ->disabled(fn (Get $get): bool => blank($get('team')))
+                        ->dehydrated(fn (Get $get): bool => $this->isAccessTab('by_team') && filled($get('team')))
+                        ->helperText(fn (Get $get): ?string => blank($get('team'))
+                            ? __('modules::modules.access_select_team_first')
+                            : null),
                 ]);
 
-            $tabs[] = Tab::make('exceptions')
+            $tabs['exceptions'] = Tab::make('exceptions')
                 ->label(__('modules::modules.access_tab_exceptions'))
                 ->schema([
                     Select::make('user')
                         ->label(__('modules::modules.access_user'))
                         ->options(fn (): array => $this->userOptions())
                         ->searchable()
+                        ->required(fn (): bool => $this->isAccessTab('exceptions'))
+                        ->dehydrated(fn (): bool => $this->isAccessTab('exceptions'))
                         ->live()
-                        ->afterStateUpdated(fn () => $this->loadModulesForSelectedUser()),
+                        ->afterStateUpdated(function (?string $state): void {
+                            if (blank($state)) {
+                                $this->data['user_modules'] = [];
+
+                                return;
+                            }
+
+                            $this->loadModulesForSelectedUser();
+                        }),
                     CheckboxList::make('user_modules')
                         ->label(__('modules::modules.access_modules'))
                         ->options($moduleOptions)
                         ->searchable()
                         ->bulkToggleable()
                         ->columns(2)
-                        ->helperText(__('modules::modules.access_exceptions_help')),
+                        ->disabled(fn (Get $get): bool => blank($get('user')))
+                        ->dehydrated(fn (Get $get): bool => $this->isAccessTab('exceptions') && filled($get('user')))
+                        ->helperText(fn (Get $get): string => blank($get('user'))
+                            ? __('modules::modules.access_select_user_first')
+                            : __('modules::modules.access_exceptions_help')),
                 ]);
         } else {
-            $tabs[] = Tab::make('by_user')
+            $tabs['by_user'] = Tab::make('by_user')
                 ->label(__('modules::modules.access_tab_by_user'))
                 ->schema([
                     Select::make('user')
                         ->label(__('modules::modules.access_user'))
                         ->options(fn (): array => $this->userOptions())
                         ->searchable()
+                        ->required(fn (): bool => $this->isAccessTab('by_user'))
+                        ->dehydrated(fn (): bool => $this->isAccessTab('by_user'))
                         ->live()
-                        ->afterStateUpdated(fn () => $this->loadModulesForSelectedUser()),
+                        ->afterStateUpdated(function (?string $state): void {
+                            if (blank($state)) {
+                                $this->data['user_modules'] = [];
+
+                                return;
+                            }
+
+                            $this->loadModulesForSelectedUser();
+                        }),
                     CheckboxList::make('user_modules')
                         ->label(__('modules::modules.access_modules'))
                         ->options($moduleOptions)
                         ->searchable()
                         ->bulkToggleable()
-                        ->columns(2),
+                        ->columns(2)
+                        ->disabled(fn (Get $get): bool => blank($get('user')))
+                        ->dehydrated(fn (Get $get): bool => $this->isAccessTab('by_user') && filled($get('user')))
+                        ->helperText(fn (Get $get): ?string => blank($get('user'))
+                            ? __('modules::modules.access_select_user_first')
+                            : null),
                 ]);
         }
 
@@ -197,6 +268,7 @@ class ManageModuleAccess extends Page
             ->components([
                 Tabs::make('accessTabs')
                     ->tabs($tabs)
+                    ->livewireProperty('accessTab')
                     ->persistTabInQueryString('accessTab'),
             ])
             ->statePath('data');
@@ -227,41 +299,20 @@ class ManageModuleAccess extends Page
         $manager = app(ModuleAccessManager::class);
         $state = $this->form->getState();
         $hasTeams = $manager->hasTeamModel();
+        $didSave = match ($this->accessTab) {
+            'by_module' => $this->saveByModuleTab($state, $manager, $hasTeams),
+            'by_team' => $hasTeams && $this->saveByTeamTab($state, $manager),
+            'by_user', 'exceptions' => $this->saveByUserTab($state, $manager),
+            default => false,
+        };
 
-        if (filled($state['module'] ?? null)) {
-            $moduleName = (string) $state['module'];
+        if (! $didSave) {
+            Notification::make()
+                ->title(__('modules::modules.access_nothing_to_save'))
+                ->warning()
+                ->send();
 
-            if ($hasTeams) {
-                $teamModel = $manager->resolveTeamModel();
-                $ids = array_values(array_filter((array) ($state['team_ids'] ?? [])));
-                $teams = $teamModel
-                    ? $teamModel::query()->whereIn((new $teamModel)->getKeyName(), $ids)->get()->all()
-                    : [];
-                $manager->syncTeamsForModule($moduleName, $teams);
-            } else {
-                $userModel = $manager->resolveUserModel();
-                $ids = array_values(array_filter((array) ($state['user_ids'] ?? [])));
-                $users = $userModel::query()->whereIn((new $userModel)->getKeyName(), $ids)->get()->all();
-                $manager->syncUsersForModule($moduleName, $users);
-            }
-        }
-
-        if ($hasTeams && filled($state['team'] ?? null)) {
-            $teamModel = $manager->resolveTeamModel();
-            $team = $teamModel::query()->find($state['team']);
-
-            if ($team instanceof Model) {
-                $manager->syncForGrantee($team, array_values(array_filter((array) ($state['team_modules'] ?? []))));
-            }
-        }
-
-        if (filled($state['user'] ?? null)) {
-            $userModel = $manager->resolveUserModel();
-            $user = $userModel::query()->find($state['user']);
-
-            if ($user instanceof Model) {
-                $manager->syncForGrantee($user, array_values(array_filter((array) ($state['user_modules'] ?? []))));
-            }
+            return;
         }
 
         Notification::make()
@@ -270,12 +321,105 @@ class ManageModuleAccess extends Page
             ->send();
     }
 
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    protected function saveByModuleTab(array $state, ModuleAccessManager $manager, bool $hasTeams): bool
+    {
+        if (! filled($state['module'] ?? null)) {
+            return false;
+        }
+
+        $moduleName = (string) $state['module'];
+
+        if ($hasTeams) {
+            $teamModel = $manager->resolveTeamModel();
+            $ids = array_values(array_filter((array) ($state['team_ids'] ?? [])));
+            $teams = $teamModel
+                ? $teamModel::query()->whereIn((new $teamModel)->getKeyName(), $ids)->get()->all()
+                : [];
+            $manager->syncTeamsForModule($moduleName, $teams);
+        } else {
+            $userModel = $manager->resolveUserModel();
+            $ids = array_values(array_filter((array) ($state['user_ids'] ?? [])));
+            $users = $userModel::query()->whereIn((new $userModel)->getKeyName(), $ids)->get()->all();
+            $manager->syncUsersForModule($moduleName, $users);
+        }
+
+        return true;
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    protected function saveByTeamTab(array $state, ModuleAccessManager $manager): bool
+    {
+        if (! filled($state['team'] ?? null)) {
+            return false;
+        }
+
+        $teamModel = $manager->resolveTeamModel();
+
+        if ($teamModel === null) {
+            return false;
+        }
+
+        $team = $teamModel::query()->find($state['team']);
+
+        if (! $team instanceof Model) {
+            return false;
+        }
+
+        $manager->syncForGrantee($team, array_values(array_filter((array) ($state['team_modules'] ?? []))));
+
+        return true;
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    protected function saveByUserTab(array $state, ModuleAccessManager $manager): bool
+    {
+        if (! filled($state['user'] ?? null)) {
+            return false;
+        }
+
+        $userModel = $manager->resolveUserModel();
+        $user = $userModel::query()->find($state['user']);
+
+        if (! $user instanceof Model) {
+            return false;
+        }
+
+        $manager->syncForGrantee($user, array_values(array_filter((array) ($state['user_modules'] ?? []))));
+
+        return true;
+    }
+
+    protected function isAccessTab(string $tab): bool
+    {
+        return $this->accessTab === $tab;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function accessTabKeys(bool $hasTeams): array
+    {
+        return $hasTeams
+            ? ['by_module', 'by_team', 'exceptions']
+            : ['by_module', 'by_user'];
+    }
+
     protected function loadGranteesForSelectedModule(): void
     {
         $manager = app(ModuleAccessManager::class);
         $moduleName = $this->data['module'] ?? null;
 
         if (! filled($moduleName)) {
+            $this->data['team_ids'] = [];
+            $this->data['user_ids'] = [];
+
             return;
         }
 

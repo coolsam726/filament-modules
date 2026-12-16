@@ -2,6 +2,7 @@
 
 namespace Coolsam\Modules\Tests\Support;
 
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class AccessTestUser extends Authenticatable
@@ -15,4 +16,12 @@ class AccessTestUser extends Authenticatable
         'name',
         'email',
     ];
+
+    /**
+     * @return BelongsToMany<AccessTestTeam, $this>
+     */
+    public function teams(): BelongsToMany
+    {
+        return $this->belongsToMany(AccessTestTeam::class, 'team_user', 'user_id', 'team_id');
+    }
 }

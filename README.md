@@ -267,9 +267,9 @@ Opt-in **soft** allowlist: modules stay globally enabled in nwidart (providers s
 
 > UI copy says **Access**. Use `php artisan module:enable|disable` for global install. Do not confuse the two.
 
-| By module (bulk) | By user |
-|------------------|---------|
-| ![By module](docs/images/module-access-by-module.png) | ![By user](docs/images/module-access-by-user.png) |
+| By module | By team | User exceptions |
+|-----------|---------|-----------------|
+| ![By module](docs/images/module-access-by-module.png) | ![By team](docs/images/module-access-by-team.png) | ![User exceptions](docs/images/module-access-by-user.png) |
 
 ### Enable
 
@@ -321,15 +321,17 @@ class User extends Authenticatable implements FilamentUser
 
 1. Module must be globally `isEnabled()`.
 2. If `access.enabled` is `false` → all enabled modules available.
-3. If `true` → allow when **any** of: user grant, current Filament tenant grant (`Filament::getTenant()`), or `bypass_permission`.
+3. If `true` → allow when **any** of: user grant, current Filament tenant grant (`Filament::getTenant()`), **any team the user belongs to** that has a grant (used when there is no current tenant yet — e.g. `canAccessPanel`), or `bypass_permission`.
 4. Deny does **not** unload providers.
 
 **Teams = Filament tenancy** (optional): `access.team_model` or `filament()->getTenantModel()`.
 
 | App shape | Admin UI | Runtime |
 |-----------|----------|---------|
-| Tenant model set | By module → teams, By team, User exceptions | user **or** current tenant |
+| Tenant model set | By module → teams, By team, User exceptions | user, current tenant, or membership in a granted team |
 | No tenancy | By module → users (bulk), By user | user grant only (+ bypass) |
+
+For multi-panel apps, pair with [`coolsam/filament-global-tenancy`](https://github.com/coolsam726/filament-global-tenancy) so every panel shares the same tenant model (optional `PanelProvider` excludes) instead of calling `->tenant()` on each provider.
 
 Seed grants (or bypass for admins) **before** flipping `enabled` to `true`, or the launcher will look empty.
 

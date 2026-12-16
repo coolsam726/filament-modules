@@ -70,7 +70,8 @@ Optional follow-ups (not blocking):
 cd /home/smaosa/Projects/filament-modules-demo
 php artisan serve --port=8002
 # admin@example.com / password
-# /admin · /crm · /crm/sales · /hr
+# /admin/acme-corp (tenancy) · /crm · /crm/sales · /hr
+# Teams: Acme Corp, Globex Industries, Initech
 ```
 
 Path repos: `../filament-modules`, `../filament-panel-launcher`.

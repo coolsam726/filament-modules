@@ -32,3 +32,25 @@ test('manage module access page denies when gate fails', function () {
 
     expect(ManageModuleAccess::canAccess())->toBeFalse();
 });
+
+test('access tabs are independent — only the active tab is considered current', function () {
+    $page = new ManageModuleAccess;
+    $page->accessTab = 'by_module';
+
+    $isAccessTab = new ReflectionMethod(ManageModuleAccess::class, 'isAccessTab');
+    $isAccessTab->setAccessible(true);
+
+    expect($isAccessTab->invoke($page, 'by_module'))->toBeTrue()
+        ->and($isAccessTab->invoke($page, 'by_user'))->toBeFalse();
+
+    $page->accessTab = 'by_user';
+
+    expect($isAccessTab->invoke($page, 'by_user'))->toBeTrue()
+        ->and($isAccessTab->invoke($page, 'by_module'))->toBeFalse();
+
+    $accessTabKeys = new ReflectionMethod(ManageModuleAccess::class, 'accessTabKeys');
+    $accessTabKeys->setAccessible(true);
+
+    expect($accessTabKeys->invoke($page, false))->toBe(['by_module', 'by_user'])
+        ->and($accessTabKeys->invoke($page, true))->toBe(['by_module', 'by_team', 'exceptions']);
+});
