@@ -23,7 +23,7 @@ All notable changes to `modules` will be documented in this file.
 
 ### Added
 
-* Opt-in soft **module access** (`filament-modules.access`): grant globally enabled modules per user and/or Filament tenant; host **Module access** page; `ModuleAccessManager`; `ChecksModulePanelAccess` for launcher; docs in `docs/module-access.md`
+* Opt-in soft **module access** (`filament-modules.access`): grant globally enabled modules per user and/or Filament tenant; host **Module access** page; `ModuleAccessManager`; `ChecksModulePanelAccess` for launcher
 
 ### Changed
 
@@ -32,7 +32,7 @@ All notable changes to `modules` will be documented in this file.
 * `coolsam/filament-panel-launcher` is a hard Composer dependency of `coolsam/modules` (no separate manual install)
 * Package UI strings (`Panels` nav group, `Back Home`) ship translations for every Filament locale under `resources/lang`
 * Module panel generator always emits `->login()`, omits Back Home when the waffle launcher is active, and uses Laravel’s CSRF middleware compatible with Filament’s panel generator
-* Documentation rewritten for 5.x (README + `docs/*`), panels-first + launcher-default narrative with screenshots from `filament-modules-demo`
+* Documentation consolidated into **README only** (installation, panels, plugins, module access, commands, configuration) with screenshots under `docs/images/`
 
 ## v5.3.2 - 2026-06-13
 

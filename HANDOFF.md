@@ -6,7 +6,7 @@
 **Namespace:** `Coolsam\Modules`  
 **Remote:** https://github.com/coolsam726/filament-modules  
 **Default branch:** `5.x`  
-**Active branch:** `feat/module-access`
+**Active branch:** `docs/module-access-readme`
 
 Sibling package (done): `/home/smaosa/Projects/filament-panel-launcher` · `coolsam/filament-panel-launcher`  
 Demo app (new): `/home/smaosa/Projects/filament-modules-demo`
@@ -25,15 +25,14 @@ Demo app (new): `/home/smaosa/Projects/filament-modules-demo`
 |------|--------|
 | `module:filament:install` prompts for default panel when mode supports panels | Done + Pest coverage |
 | Config comments clarify `mode` / `auto-register-plugins` for `both` | Done |
-| README + `docs/*.md` (installation, panels, plugins-mode, commands, configuration) | Done (5.x only, panels-first) |
-| `filament-modules-demo` (Laravel 13 + Filament 5, Crm/Hr panels, launcher) | Done — serve `:8002` |
-| Screenshots into `docs/images/` | Done (admin, launcher, CRM, HR) |
+| README (single source of docs) + `docs/images/` screenshots | Done — panels-first + module access |
+| `filament-modules-demo` | Done — serve `:8002` |
 | CHANGELOG Unreleased notes | Done — release cut still pending |
 
 ### Decisions locked
 
 - Default `ConfigMode::BOTH` unchanged; emphasize panels via docs + install UX only.
-- Docs stay in-repo (README + `docs/`). No `filament-docs` site work.
+- **All package docs live in README.md**; `docs/images/` for screenshots only. No separate `docs/*.md` guides.
 - Maintainer updates Filament plugin page `docs_urls` / versions in the UI.
 
 ---
@@ -61,7 +60,7 @@ Composer **require**: `coolsam/filament-panel-launcher` `^1.0` (pulled automatic
 Optional follow-ups (not blocking):
 
 1. Emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator` when documenting multi-panel UX.
-2. Generator: ensure non-default module panels include `->login()` (or document auth clearly — already in `docs/panels.md`).
+2. Generator: ensure non-default module panels include `->login()` (or document auth clearly — already in README).
 
 ---
 
@@ -93,8 +92,7 @@ CI workflows set `audit.block-insecure false` so Laravel matrix installs are not
 
 ## How to continue
 
-1. Finish / open PR for `feat/module-access` (migration, manager, ManageModuleAccess page, `docs/module-access.md`).
-2. Optional: wire access in `filament-modules-demo` + seed grants.
-3. Optionally emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator`.
-4. `gh pr view <n> --json state` before pushing to an existing PR branch.
+1. Open PR for `docs/module-access-readme` — README-only docs + module-access screenshots.
+2. Optionally emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator`.
+3. `gh pr view <n> --json state` before pushing to an existing PR branch.
 
