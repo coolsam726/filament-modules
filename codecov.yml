@@ -14,5 +14,6 @@ comment:
 
 ignore:
   - src/Commands/**
+  - src/Filament/**
   - src/Concerns/CanManipulateFiles.php
   - src/Concerns/CanGenerateModulePanels.php

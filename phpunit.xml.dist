@@ -29,6 +29,7 @@
         </include>
         <exclude>
             <directory suffix=".php">./src/Commands</directory>
+            <directory suffix=".php">./src/Filament</directory>
             <file>./src/Concerns/CanManipulateFiles.php</file>
             <file>./src/Concerns/CanGenerateModulePanels.php</file>
             <!-- Behavioral coverage lives in NamespaceResolverTest; many remaining

@@ -138,12 +138,16 @@ test('modules service provider exposes internal asset and route configuration', 
     $getAssetPackageName->setAccessible(true);
     expect($getAssetPackageName->invoke($provider))->toBe('coolsam/modules');
 
-    foreach (['getAssets', 'getIcons', 'getRoutes', 'getScriptData', 'getMigrations'] as $methodName) {
+    foreach (['getAssets', 'getIcons', 'getRoutes', 'getScriptData'] as $methodName) {
         $method = new ReflectionMethod($provider, $methodName);
         $method->setAccessible(true);
 
         expect($method->invoke($provider))->toBe([]);
     }
+
+    $getMigrations = new ReflectionMethod($provider, 'getMigrations');
+    $getMigrations->setAccessible(true);
+    expect($getMigrations->invoke($provider))->toBe(['create_module_access_grants_table']);
 });
 
 test('modules service provider publishes module stubs when running in console', function () {
@@ -202,12 +206,11 @@ test('modules service provider configurePackage registers optional package direc
         $configurePackage->invoke($provider, $package);
 
         expect($package->hasViews)->toBeTrue();
-        expect($package->migrationFileNames)->toBe([]);
+        expect($package->migrationFileNames)->toBe(['create_module_access_grants_table']);
     } finally {
-        foreach ([$viewsPath, $migrationsPath] as $path) {
-            if (is_dir($path)) {
-                rmdir($path);
-            }
+        // migrations dir now contains the package stub; only remove views if empty
+        if (is_dir($viewsPath)) {
+            @rmdir($viewsPath);
         }
     }
 });

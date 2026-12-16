@@ -68,6 +68,7 @@ Default `mode` remains `both` (plugins + panels). Docs and install UX lead with 
 | [Plugins mode](docs/plugins-mode.md) | Mounting module UI into the host panel |
 | [Commands](docs/commands.md) | Generators for panels, plugins, resources, pages, widgets, clusters |
 | [Configuration](docs/configuration.md) | `config/filament-modules.php` reference |
+| [Module access](docs/module-access.md) | Opt-in per-user / per-tenant soft ACL |
 
 ## Testing
 

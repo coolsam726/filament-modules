@@ -21,6 +21,10 @@ All notable changes to `modules` will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+* Opt-in soft **module access** (`filament-modules.access`): grant globally enabled modules per user and/or Filament tenant; host **Module access** page; `ModuleAccessManager`; `ChecksModulePanelAccess` for launcher; docs in `docs/module-access.md`
+
 ### Changed
 
 * Panels-first install UX: `module:filament:install` prompts to create a default module panel when mode supports panels (default mode remains `both`)

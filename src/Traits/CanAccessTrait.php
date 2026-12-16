@@ -2,6 +2,7 @@
 
 namespace Coolsam\Modules\Traits;
 
+use Coolsam\Modules\Access\ModuleAccessManager;
 use Nwidart\Modules\Facades\Module;
 
 trait CanAccessTrait
@@ -10,16 +11,20 @@ trait CanAccessTrait
     {
         $provider = static::class;
         $provider = explode('\\', $provider);
-        $provider = strtolower($provider[1]);
+        $provider = strtolower($provider[1] ?? '');
 
         return $provider;
     }
 
     public static function canAccess(): bool
     {
-        $isModuleEnabled = Module::find(
-            static::getCurrentModuleName()
-        )->isEnabled();
+        $moduleName = static::getCurrentModuleName();
+        $module = Module::find($moduleName);
+
+        if (! $module || ! $module->isEnabled()) {
+            return false;
+        }
+
         $parentClass = get_parent_class(static::class);
         $parentAccess = true;
 
@@ -31,10 +36,10 @@ trait CanAccessTrait
             $parentAccess = $parentClass::canAccess();
         }
 
-        if ($isModuleEnabled && $parentAccess) {
-            return true;
+        if (! $parentAccess) {
+            return false;
         }
 
-        return false;
+        return app(ModuleAccessManager::class)->allows($moduleName);
     }
 }

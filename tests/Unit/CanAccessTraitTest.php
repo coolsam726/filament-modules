@@ -43,3 +43,10 @@ test('can access trait does not call parent can access when parent lacks the met
 test('can access trait resolves the module name from the class namespace', function () {
     expect(TestChartWidget::getCurrentModuleName())->toBe('blog');
 });
+
+test('can access trait denies when soft access is enabled without a grant', function () {
+    $this->createTestModule('Blog', enabled: true);
+    config()->set('filament-modules.access.enabled', true);
+
+    expect(TestChartWidget::canAccess())->toBeFalse();
+});

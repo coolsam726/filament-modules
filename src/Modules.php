@@ -111,8 +111,26 @@ class Modules
         return $this->resolveClass($fullPath) ?? '';
     }
 
+    /**
+     * Resolve the nwidart module that owns a Filament panel, or null for host panels.
+     */
+    public function findModuleNameForPanel(Panel $panel): ?string
+    {
+        $path = trim($panel->getPath(), '/');
+        $firstSegment = str($path)->before('/')->toString();
+
+        if ($firstSegment === '') {
+            return null;
+        }
+
+        $module = Module::find($firstSegment);
+
+        return $module ? $module->getName() : null;
+    }
+
     public function findModuleNameForPath(string $path): ?string
     {
+
         $resolver = $this->getNamespaceResolver();
         $modulesPath = $resolver->normalizePath((string) config('modules.paths.modules', base_path('Modules')));
         $normalizedPath = $resolver->normalizePath($path);
