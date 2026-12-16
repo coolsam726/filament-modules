@@ -6,7 +6,7 @@
 **Namespace:** `Coolsam\Modules`  
 **Remote:** https://github.com/coolsam726/filament-modules  
 **Default branch:** `5.x`  
-**Active branch:** `docs/v5.4-panels-first`
+**Active branch:** `feat/module-access`
 
 Sibling package (done): `/home/smaosa/Projects/filament-panel-launcher` · `coolsam/filament-panel-launcher`  
 Demo app (new): `/home/smaosa/Projects/filament-modules-demo`
@@ -15,7 +15,7 @@ Demo app (new): `/home/smaosa/Projects/filament-modules-demo`
 
 ## One-line status
 
-Toward **v5.4**: panels-first install UX + in-repo docs rewrite; pristine `filament-modules-demo` for screenshots. Mode default stays `both`. Filament plugin-directory metadata is owned by the maintainer (not this branch).
+**v5.4 shipped** on `5.x`. Active work: **`feat/module-access`** — opt-in soft per-user / per-tenant module ACL (`ModuleAccessManager`, host Module access page, docs). Mode default stays `both`.
 
 ---
 
@@ -93,7 +93,8 @@ CI workflows set `audit.block-insecure false` so Laravel matrix installs are not
 
 ## How to continue
 
-1. Optionally emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator`.
-2. Init/push `filament-modules-demo` as its own repo if you want it shared.
-3. `gh pr view <n> --json state` before pushing to an existing PR branch.
-4. Keep `coolsam/filament-panel-launcher` as a hard require unless the maintainer reverses that decision.
+1. Finish / open PR for `feat/module-access` (migration, manager, ManageModuleAccess page, `docs/module-access.md`).
+2. Optional: wire access in `filament-modules-demo` + seed grants.
+3. Optionally emit soft `->launcher(...)` stub from `ModulePanelProviderClassGenerator`.
+4. `gh pr view <n> --json state` before pushing to an existing PR branch.
+

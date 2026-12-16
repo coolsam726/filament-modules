@@ -1,0 +1,25 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('module_access_grants', function (Blueprint $table) {
+            $table->id();
+            $table->string('module_name')->index();
+            $table->morphs('grantee');
+            $table->timestamps();
+
+            $table->unique(['module_name', 'grantee_type', 'grantee_id'], 'module_access_grants_unique');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('module_access_grants');
+    }
+};

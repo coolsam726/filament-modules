@@ -2,6 +2,7 @@
 
 namespace Coolsam\Modules;
 
+use Coolsam\Modules\Access\ModuleAccessManager;
 use Coolsam\Modules\Facades\FilamentModules;
 use Coolsam\Modules\Support\NamespaceResolver;
 use Coolsam\Modules\Testing\TestsModules;
@@ -35,6 +36,7 @@ class ModulesServiceProvider extends PackageServiceProvider
             ->hasInstallCommand(function (InstallCommand $command) {
                 $command
                     ->publishConfigFile()
+                    ->publishMigrations()
                     ->endWith(function (InstallCommand $command) {
                         $command->askToStarRepoOnGitHub('coolsam726/filament-modules');
                     });
@@ -63,6 +65,7 @@ class ModulesServiceProvider extends PackageServiceProvider
     {
         $this->app->singleton(NamespaceResolver::class);
         $this->app->singleton(Modules::class);
+        $this->app->singleton(ModuleAccessManager::class);
         $this->registerModuleMacros();
         $this->autoDiscoverPanels();
     }
@@ -214,7 +217,7 @@ class ModulesServiceProvider extends PackageServiceProvider
     protected function getMigrations(): array
     {
         return [
-            //            'create_modules_table',
+            'create_module_access_grants_table',
         ];
     }
 

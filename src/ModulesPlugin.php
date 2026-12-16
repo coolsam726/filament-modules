@@ -2,8 +2,11 @@
 
 namespace Coolsam\Modules;
 
+use Coolsam\Modules\Access\ModuleAccessManager;
 use Coolsam\Modules\Enums\ConfigMode;
 use Coolsam\Modules\Facades\FilamentModules;
+use Coolsam\Modules\Filament\Pages\ManageModuleAccess;
+use Coolsam\PanelLauncher\PanelLauncherPlugin;
 use Filament\Contracts\Plugin;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
@@ -35,6 +38,12 @@ class ModulesPlugin implements Plugin
                 $panel->plugin($plugin);
             }
         }
+
+        if ($this->shouldRegisterModuleAccessPage($panel)) {
+            $panel->pages([
+                ManageModuleAccess::class,
+            ]);
+        }
     }
 
     public function boot(Panel $panel): void
@@ -50,6 +59,7 @@ class ModulesPlugin implements Plugin
             $groupIcon = config('filament-modules.panels.group-icon', Heroicon::OutlinedRectangleStack);
             $groupSort = config('filament-modules.panels.group-sort', 0);
             $openInNewTab = config('filament-modules.panels.open-in-new-tab', false);
+            $access = app(ModuleAccessManager::class);
 
             $panels = $this->getModulePanels();
             $panel->navigationGroups([
@@ -57,22 +67,25 @@ class ModulesPlugin implements Plugin
                     ->icon($groupIcon)
                     ->collapsed(),
             ]);
-            $navItems = collect($panels)->map(function (Panel $panel) use ($group, $groupSort, $openInNewTab) {
-                $moduleName = str($panel->getPath())->before('/');
+            $navItems = collect($panels)->map(function (Panel $modulePanel) use ($group, $groupSort, $openInNewTab, $access) {
+                $moduleName = str($modulePanel->getPath())->before('/');
                 $module = ModuleFacade::find($moduleName);
                 if (! $module) {
                     return null;
                 }
-                //                $panelLabel = str($panel->getId())->after($moduleName)->trim('-')->snake()->title()->replace('_', ' ');
-                //                $label = str($module->getTitle())->append(" - ")->append($panelLabel);
-                $label = $panel->getBrandName() ?: str($panel->getId())->after($moduleName)->trim('-')->studly()->snake()->replace('_', ' ')->toString();
+
+                if (! $access->allows($module->getName())) {
+                    return null;
+                }
+
+                $label = $modulePanel->getBrandName() ?: str($modulePanel->getId())->after($moduleName)->trim('-')->studly()->snake()->replace('_', ' ')->toString();
 
                 return NavigationItem::make($label)
                     ->group($group)
                     ->sort($groupSort)
-                    ->url($panel->getUrl())
+                    ->url($modulePanel->getUrl())
                     ->openUrlInNewTab($openInNewTab);
-            })->toArray();
+            })->filter()->values()->toArray();
             $panel->navigationItems($navItems);
         }
     }
@@ -86,7 +99,22 @@ class ModulesPlugin implements Plugin
             return false;
         }
 
-        return class_exists(\Coolsam\PanelLauncher\PanelLauncherPlugin::class);
+        return class_exists(PanelLauncherPlugin::class);
+    }
+
+    protected function shouldRegisterModuleAccessPage(Panel $panel): bool
+    {
+        if (! (bool) config('filament-modules.access.enabled', false)) {
+            return false;
+        }
+
+        $panelIds = config('filament-modules.access.panel_ids');
+
+        if (is_array($panelIds) && $panelIds !== []) {
+            return in_array($panel->getId(), $panelIds, true);
+        }
+
+        return true;
     }
 
     public static function make(): static

@@ -26,4 +26,19 @@ return [
          */
         'launcher' => true,
     ],
+    /*
+     | Soft per-user / per-tenant module access (opt-in).
+     | When enabled, globally enabled modules still boot; UI and canAccess
+     | checks require a grant (or bypass). Does not replace module:enable.
+     */
+    'access' => [
+        'enabled' => false,
+        'user_model' => null, // default: auth.providers.users.model
+        'team_model' => null, // default: Filament tenant model when tenancy is configured
+        'panel_ids' => null, // null = register ManageModuleAccess on any panel with ModulesPlugin; or ['admin']
+        'bypass_permission' => null, // Gate ability: skip allowlist when *using* modules
+        'manage_permission' => 'manage-module-access', // Gate ability: open Module access UI + mutate grants
+        'navigation_group' => null,
+        'navigation_sort' => 50,
+    ],
 ];
