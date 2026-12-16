@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     Schema::dropIfExists('module_access_grants');
+    Schema::dropIfExists('team_user');
     Schema::dropIfExists('users');
     Schema::dropIfExists('teams');
 
@@ -24,6 +25,12 @@ beforeEach(function () {
         $table->id();
         $table->string('name');
         $table->timestamps();
+    });
+
+    Schema::create('team_user', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('team_id');
+        $table->foreignId('user_id');
     });
 
     Schema::create('module_access_grants', function (Blueprint $table) {
@@ -88,6 +95,29 @@ test('team grant allows when current tenant is granted', function () {
 
     expect($manager->allows('Crm', $user, $team))->toBeTrue()
         ->and($manager->allows('Crm', $user, null))->toBeFalse();
+
+    $user->teams()->attach($team);
+
+    // No current tenant (e.g. canAccessPanel before IdentifyTenant) — membership counts.
+    expect($manager->allows('Crm', $user, null))->toBeTrue();
+});
+
+test('team membership does not allow when user is not on the granted team', function () {
+    $this->createTestModule('Finance', enabled: true);
+    config()->set('filament-modules.access.enabled', true);
+    config()->set('filament-modules.access.team_model', AccessTestTeam::class);
+
+    $user = AccessTestUser::query()->create(['name' => 'Sam', 'email' => 'sam@example.com']);
+    $initech = AccessTestTeam::query()->create(['name' => 'Initech']);
+    $acme = AccessTestTeam::query()->create(['name' => 'Acme']);
+    $manager = app(ModuleAccessManager::class);
+
+    $manager->grant('Finance', $initech);
+    $user->teams()->attach($acme);
+
+    expect($manager->allows('Finance', $user, null))->toBeFalse()
+        ->and($manager->allows('Finance', $user, $acme))->toBeFalse()
+        ->and($manager->allows('Finance', $user, $initech))->toBeTrue();
 });
 
 test('user or team grant is sufficient union', function () {
