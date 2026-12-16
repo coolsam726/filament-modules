@@ -1,8 +1,10 @@
 <?php
 
+use Coolsam\Modules\Filament\Pages\ManageModuleAccess;
 use Coolsam\Modules\ModulesPlugin;
 use Coolsam\PanelLauncher\PanelLauncherPlugin;
 use Filament\Panel;
+use Modules\Blog\Filament\BlogAccessPlugin;
 
 test('modules plugin discovers module filament plugins when auto registration is enabled', function () {
     config()->set('filament-modules.auto-register-plugins', true);
@@ -183,4 +185,66 @@ test('modules plugin get module panels skips invalid provider classes and missin
     $method->setAccessible(true);
 
     expect($method->invoke($plugin))->toBe([]);
+});
+
+test('modules plugin register attaches module access page when access is enabled', function () {
+    config()->set('filament-modules.mode', 'panels');
+    config()->set('filament-modules.access.enabled', true);
+    config()->set('filament-modules.access.panel_ids', null);
+
+    $panel = Panel::make()->id('admin')->path('admin');
+    (new ModulesPlugin)->register($panel);
+
+    expect($panel->getPages())->toContain(ManageModuleAccess::class);
+});
+
+test('modules plugin register respects access panel id allowlist', function () {
+    config()->set('filament-modules.mode', 'panels');
+    config()->set('filament-modules.access.enabled', true);
+    config()->set('filament-modules.access.panel_ids', ['admin']);
+
+    $admin = Panel::make()->id('admin')->path('admin');
+    $other = Panel::make()->id('ops')->path('ops');
+    $plugin = new ModulesPlugin;
+    $plugin->register($admin);
+    $plugin->register($other);
+
+    expect($admin->getPages())->toContain(ManageModuleAccess::class)
+        ->and($other->getPages())->not->toContain(ManageModuleAccess::class);
+});
+
+test('modules plugin boot hides nav items denied by soft access', function () {
+    config()->set('filament-modules.mode', 'panels');
+    config()->set('filament-modules.panels.launcher', false);
+    config()->set('filament-modules.access.enabled', true);
+
+    $this->createModulePanelProvider('Blog', 'AdminPanelProvider');
+
+    $this->registerTestPanel(
+        Panel::make()->id('blog-admin')->path('blog/admin')->brandName('Blog Admin'),
+    );
+
+    $adminPanel = $this->registerTestPanel(
+        Panel::make()->id('admin')->path('admin'),
+    );
+
+    (new ModulesPlugin)->boot($adminPanel);
+
+    expect(collect($adminPanel->getNavigationItems())->map->getLabel()->contains('Blog Admin'))->toBeFalse();
+});
+
+test('modules plugin register skips already registered module plugins', function () {
+    config()->set('filament-modules.mode', 'plugins');
+    config()->set('filament-modules.auto-register-plugins', true);
+
+    $this->createModuleFilamentPluginFile('Blog');
+
+    $panel = Panel::make()
+        ->id('admin')
+        ->path('admin')
+        ->plugin(app(BlogAccessPlugin::class));
+
+    (new ModulesPlugin)->register($panel);
+
+    expect($panel->hasPlugin('blog-access'))->toBeTrue();
 });

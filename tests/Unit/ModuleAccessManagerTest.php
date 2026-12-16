@@ -211,3 +211,118 @@ test('revoke removes a grant', function () {
 
     expect($manager->granteeHasGrant('Blog', $user))->toBeFalse();
 });
+
+test('resolveUserModel falls back to auth provider model', function () {
+    config()->set('filament-modules.access.user_model', null);
+    config()->set('auth.providers.users.model', AccessTestUser::class);
+
+    expect(app(ModuleAccessManager::class)->resolveUserModel())->toBe(AccessTestUser::class);
+});
+
+test('resolveTeamModel ignores invalid filament tenant model class', function () {
+    config()->set('filament-modules.access.team_model', '');
+
+    Filament\Facades\Filament::partialMock()
+        ->shouldReceive('getTenantModel')
+        ->andReturn('Coolsam\\Modules\\Tests\\Support\\MissingTenantModel');
+
+    expect(app(ModuleAccessManager::class)->resolveTeamModel())->toBeNull();
+});
+
+test('resolveTeamModel returns valid filament tenant model', function () {
+    config()->set('filament-modules.access.team_model', null);
+
+    Filament\Facades\Filament::partialMock()
+        ->shouldReceive('getTenantModel')
+        ->andReturn(AccessTestTeam::class);
+
+    expect(app(ModuleAccessManager::class)->resolveTeamModel())->toBe(AccessTestTeam::class);
+});
+
+test('userCanManage denies when manage permission config is empty', function () {
+    config()->set('filament-modules.access.manage_permission', '');
+
+    $user = AccessTestUser::query()->create(['name' => 'Admin', 'email' => 'admin@example.com']);
+
+    expect(app(ModuleAccessManager::class)->userCanManage($user))->toBeFalse();
+});
+
+test('currentTenant returns null when filament getTenant throws', function () {
+    Filament\Facades\Filament::partialMock()
+        ->shouldReceive('getTenant')
+        ->andThrow(new RuntimeException('no panel'));
+
+    expect(app(ModuleAccessManager::class)->currentTenant())->toBeNull();
+});
+
+test('currentTenant returns filament tenant model when present', function () {
+    $team = AccessTestTeam::query()->create(['name' => 'Acme']);
+
+    Filament\Facades\Filament::partialMock()
+        ->shouldReceive('getTenant')
+        ->andReturn($team);
+
+    expect(app(ModuleAccessManager::class)->currentTenant())->toBe($team);
+});
+
+test('allows uses current tenant when team argument is omitted', function () {
+    $this->createTestModule('Crm', enabled: true);
+    config()->set('filament-modules.access.enabled', true);
+
+    $user = AccessTestUser::query()->create(['name' => 'Jane', 'email' => 'jane@example.com']);
+    $team = AccessTestTeam::query()->create(['name' => 'Acme']);
+    $manager = app(ModuleAccessManager::class);
+    $manager->grant('Crm', $team);
+
+    Filament\Facades\Filament::partialMock()
+        ->shouldReceive('getTenant')
+        ->andReturn($team);
+
+    expect($manager->allows('Crm', $user))->toBeTrue();
+});
+
+test('syncGranteesForModule skips non model entries', function () {
+    $this->createTestModule('Blog', enabled: true);
+    $user = AccessTestUser::query()->create(['name' => 'Jane', 'email' => 'jane@example.com']);
+    $manager = app(ModuleAccessManager::class);
+
+    $manager->syncGranteesForModule('Blog', ['ignore-me', $user], $user->getMorphClass());
+
+    expect($manager->granteeHasGrant('Blog', $user))->toBeTrue();
+});
+
+test('syncTeamsForModule is a no op without a team model', function () {
+    $this->createTestModule('Crm', enabled: true);
+    config()->set('filament-modules.access.team_model', null);
+
+    $team = AccessTestTeam::query()->create(['name' => 'Acme']);
+    $manager = app(ModuleAccessManager::class);
+
+    $manager->syncTeamsForModule('Crm', [$team]);
+
+    expect($manager->granteeHasGrant('Crm', $team))->toBeFalse();
+});
+
+test('granteeKeysForModule and globallyEnabledModules helpers work', function () {
+    $this->createTestModule('Blog', enabled: true);
+    $user = AccessTestUser::query()->create(['name' => 'Jane', 'email' => 'jane@example.com']);
+    $manager = app(ModuleAccessManager::class);
+    $manager->grant('Blog', $user);
+
+    expect($manager->granteeKeysForModule('Blog', $user->getMorphClass())->all())
+        ->toContain($user->getKey())
+        ->and($manager->globallyEnabledModules()->map->getName()->all())
+        ->toContain('Blog');
+});
+
+test('module access grant morphs back to the grantee', function () {
+    $user = AccessTestUser::query()->create(['name' => 'Jane', 'email' => 'jane@example.com']);
+    $grant = app(ModuleAccessManager::class)->grant('Blog', $user);
+
+    expect($grant->grantee)->toBeInstanceOf(AccessTestUser::class)
+        ->and($grant->grantee->is($user))->toBeTrue();
+});
+
+test('normalizeModuleName studly cases unknown modules', function () {
+    expect(app(ModuleAccessManager::class)->normalizeModuleName('custom-mod'))->toBe('CustomMod');
+});
